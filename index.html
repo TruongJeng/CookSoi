@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mã hóa và giải mã dữ liệu bằng Morse-Alpha cipher">
+    <title>Cook-Sói - Mã hóa & Giải mã</title>
+    <link rel="icon" type="image/png" href="logocooksoi.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] },
+                    colors: {
+                        bgMain: '#050505',
+                        bgSub: '#0A0A0A',
+                        bgCard: '#111111',
+                        bgHover: '#1A1A1A',
+                        redMain: '#B00000',
+                        redHover: '#E01616',
+                        redGlow: '#FF1A1A',
+                        textMain: '#E6E6E6',
+                        textTitle: '#FFFFFF',
+                        textSub: '#9A9A9A',
+                        borderMain: '#3A0000',
+                        borderGlow: '#7A0000',
+                        metal: '#555555',
+                        silver: '#C9C9C9'
+                    },
+                    animation: { 'float': 'floatP 20s infinite ease-in-out', 'fade-slide': 'fadeS 0.35s ease forwards' },
+                    keyframes: {
+                        floatP: { '0%,100%': { transform: 'translate(0,0) scale(1)' }, '33%': { transform: 'translate(30px,-40px) scale(1.1)' }, '66%': { transform: 'translate(-20px,20px) scale(0.9)' } },
+                        fadeS: { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+                    },
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="font-sans bg-bgMain text-textMain min-h-screen leading-relaxed overflow-x-hidden relative">
+
+    <!-- Particles -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <div
+            class="absolute rounded-full bg-redMain opacity-[0.05] animate-float w-[300px] h-[300px] top-[10%] -left-[5%]">
+        </div>
+        <div class="absolute rounded-full bg-metal opacity-[0.05] animate-float w-[200px] h-[200px] top-[60%] -right-[3%]"
+            style="animation-delay:-5s"></div>
+        <div class="absolute rounded-full bg-redHover opacity-[0.05] animate-float w-[150px] h-[150px] top-[30%] left-1/2"
+            style="animation-delay:-10s"></div>
+        <div class="absolute rounded-full bg-metal opacity-[0.05] animate-float w-[250px] h-[250px] bottom-[5%] left-[20%]"
+            style="animation-delay:-3s"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 text-center pt-8 sm:pt-10 pb-3 px-4">
+        <div class="flex flex-col items-center justify-center mb-3">
+            <img src="logocooksoi2.png" alt="Cook Sói Logo"
+                class="h-20 sm:h-28 w-auto object-contain drop-shadow-2xl mb-2">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-textTitle tracking-wider drop-shadow-md">
+                Cook Sói</h1>
+        </div>
+        <p class="text-textSub text-xs sm:text-sm font-medium tracking-wide">Mã hóa & Giải mã Thông tin vì lí do đặc
+            biệt</p>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="relative z-10 flex justify-center gap-2 px-4 py-2 max-w-sm mx-auto" role="tablist">
+        <button
+            class="tab-btn active flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 border border-borderMain rounded-xl font-semibold text-sm sm:text-base cursor-pointer transition-all duration-300"
+            id="tab-btn-decrypt" role="tab" aria-selected="true" onclick="switchTab('decrypt')">
+            🔓 Giải mã
+        </button>
+        <button
+            class="tab-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 border border-borderMain bg-bgSub text-textSub rounded-xl font-semibold text-sm sm:text-base cursor-pointer transition-all duration-300 hover:bg-bgHover hover:text-textMain hover:border-borderGlow"
+            id="tab-btn-encrypt" role="tab" aria-selected="false" onclick="switchTab('encrypt')">
+            🔒 Mã hóa
+        </button>
+    </nav>
+
+    <main class="relative z-10 max-w-2xl mx-auto px-3 sm:px-4 pb-8">
+
+        <!-- ===== DECRYPT ===== -->
+        <section class="tab-panel active" id="panel-decrypt">
+            <div class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-6 shadow-2xl shadow-redMain/5">
+                <h2 class="text-base sm:text-lg font-bold mb-3 text-textTitle">
+                    Nhập chuỗi mã hóa</h2>
+                <textarea id="decrypt-input" rows="3"
+                    class="w-full p-3 bg-bgSub border border-borderMain rounded-xl text-textMain font-mono text-sm resize-y transition-all duration-300 focus:outline-none focus:border-redHover focus:ring-2 focus:ring-redGlow/20 placeholder:text-textSub/50"
+                    placeholder="Ví dụ: 260618F .---- ..--- ----- ...-- .---- -...."></textarea>
+                <div class="flex flex-col sm:flex-row gap-2 mt-3">
+                    <button id="btn-decrypt" onclick="handleDecrypt()"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-redMain hover:bg-redHover text-textTitle font-semibold rounded-xl shadow-lg shadow-redMain/20 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border border-redHover/50 hover:border-redGlow">⚡
+                        Giải mã</button>
+                    <button id="btn-decrypt-clear" onclick="clearDecrypt()"
+                        class="inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-bgSub text-textSub border border-borderMain font-semibold rounded-xl transition-all duration-300 hover:bg-bgHover hover:text-textMain hover:border-metal">✕
+                        Xóa</button>
+                    <button id="btn-copy-plaintext" onclick="copyPlaintext()"
+                        class="inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-metal hover:bg-silver text-bgMain font-bold rounded-xl shadow-lg shadow-metal/20 transition-all duration-300 hover:-translate-y-0.5">📋
+                        Copy</button>
+                </div>
+            </div>
+            <div class="hidden mt-3 p-3 rounded-xl text-sm font-medium bg-redMain/10 border border-redMain text-redGlow animate-fade-slide"
+                id="decrypt-error"></div>
+            <div class="hidden mt-3 p-3 rounded-xl text-sm font-medium bg-metal/10 border border-metal/30 text-silver animate-fade-slide"
+                id="decrypt-success"></div>
+            <div class="hidden mt-4 animate-fade-slide" id="decrypt-results">
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-6 shadow-2xl shadow-redMain/5">
+                    <h4 class="text-xs font-semibold text-textSub uppercase tracking-wider mb-2">Bạch văn</h4>
+                    <div class="p-4 sm:p-5 bg-bgMain rounded-xl border border-borderGlow font-mono text-lg sm:text-2xl font-bold text-silver text-left tracking-wide break-all leading-relaxed"
+                        style="white-space:pre-wrap" id="res-d-plaintext"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ENCRYPT ===== -->
+        <section class="tab-panel" id="panel-encrypt">
+            <div class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-6 shadow-2xl shadow-redMain/5">
+                <h2 class="text-base sm:text-lg font-bold mb-2 text-textTitle">
+                    Nhập bạch văn</h2>
+                <p class="text-xs text-textSub mb-3">Hỗ trợ A-Z, tiếng Việt có dấu, khoảng trắng và dấu câu cơ bản.</p>
+                <textarea id="encrypt-input" rows="3"
+                    class="w-full p-3 bg-bgSub border border-borderMain rounded-xl text-textMain font-mono text-sm resize-y transition-all duration-300 focus:outline-none focus:border-redHover focus:ring-2 focus:ring-redGlow/20 placeholder:text-textSub/50"
+                    placeholder="Ví dụ: Xin chào, mình là tool mã hóa đặc biệt ó:3"></textarea>
+                <div
+                    class="flex flex-wrap items-center gap-3 mt-3 p-2.5 bg-bgMain rounded-xl border border-borderMain text-sm">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-textSub font-medium">Code:</span>
+                        <span class="font-mono font-bold text-silver" id="enc-datecode"></span>
+                        <button onclick="refreshDateCode()" title="Làm mới"
+                            class="py-0.5 px-1.5 text-xs bg-bgHover border border-metal/30 text-textSub rounded-lg cursor-pointer hover:bg-metal/20 hover:text-textMain transition-all">🔄</button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-textSub font-medium">Key:</span>
+                        <span class="font-mono font-bold text-redGlow" id="enc-keychar"></span>
+                        <button onclick="refreshKeyChar()" title="Làm mới"
+                            class="py-0.5 px-1.5 text-xs bg-bgHover border border-metal/30 text-textSub rounded-lg cursor-pointer hover:bg-metal/20 hover:text-textMain transition-all">🔄</button>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 mt-3">
+                    <button id="btn-encrypt" onclick="handleEncrypt()"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-redMain hover:bg-redHover text-textTitle font-semibold rounded-xl shadow-lg shadow-redMain/20 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 border border-redHover/50 hover:border-redGlow">⚡
+                        Mã hóa</button>
+                    <button id="btn-encrypt-clear" onclick="clearEncrypt()"
+                        class="inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-bgSub text-textSub border border-borderMain font-semibold rounded-xl transition-all duration-300 hover:bg-bgHover hover:text-textMain hover:border-metal">✕
+                        Xóa</button>
+                    <button id="btn-copy-cipher" onclick="copyCipher()"
+                        class="inline-flex items-center justify-center gap-1.5 py-3 px-4 bg-metal hover:bg-silver text-bgMain font-bold rounded-xl shadow-lg shadow-metal/20 transition-all duration-300 hover:-translate-y-0.5">📋
+                        Copy</button>
+                </div>
+            </div>
+            <div class="hidden mt-3 p-3 rounded-xl text-sm font-medium bg-redMain/10 border border-redMain text-redGlow animate-fade-slide"
+                id="encrypt-error"></div>
+            <div class="hidden mt-3 p-3 rounded-xl text-sm font-medium bg-metal/10 border border-metal/30 text-silver animate-fade-slide"
+                id="encrypt-success"></div>
+            <div class="hidden mt-3" id="change-status"></div>
+            <div class="hidden mt-4 animate-fade-slide" id="encrypt-results">
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-6 shadow-2xl shadow-redMain/5">
+                    <h4 class="text-xs font-semibold text-textSub uppercase tracking-wider mb-2">Kết quả mã hóa</h4>
+                    <div class="p-4 sm:p-5 bg-bgMain rounded-xl border border-borderGlow font-mono text-sm sm:text-base font-bold text-redGlow text-center tracking-wider break-all leading-relaxed select-all"
+                        id="res-e-cipher"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative z-10 text-center px-4 pt-6 pb-5 mt-6 border-t border-borderMain">
+        <p
+            class="text-[0.7rem] text-textSub max-w-lg mx-auto mb-2 leading-relaxed p-2.5 bg-bgCard border border-borderMain rounded-xl">
+            ⚠️ Đây là hệ mã hóa phục vụ học tập và thử thách tư duy. Không sử dụng để bảo vệ dữ liệu quan trọng.
+        </p>
+        <p class="text-[0.65rem] text-metal">© 2026 Cook Sói by TrangDuong</p>
+    </footer>
+
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 py-2.5 px-5 bg-bgCard border border-borderGlow text-silver font-semibold text-sm rounded-full shadow-xl shadow-redMain/20 z-50 pointer-events-none transition-all duration-300">
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

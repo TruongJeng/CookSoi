@@ -1,0 +1,17 @@
+/* CookSoi — Supplementary CSS */
+
+/* Tab states */
+.tab-btn.active {
+    background: linear-gradient(135deg, rgba(176,0,0,0.15), rgba(122,0,0,0.25));
+    border-color: #E01616;
+    color: #FFFFFF;
+    box-shadow: 0 0 15px rgba(255,26,26,0.15);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Toast */
+.toast-show {
+    opacity: 1 !important;
+    transform: translateX(-50%) translateY(0) !important;
+}
